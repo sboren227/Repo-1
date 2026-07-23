@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PreQual — Get Pre-Qualified</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--primary:#2563eb;--primary-dark:#1d4ed8;--bg:#fff;--bg-subtle:#f8fafc;--text:#1e293b;--text-muted:#64748b;--border:#e2e8f0;--success:#16a34a;--amber:#d97706;--danger:#dc2626;--radius:10px}
+  html{font-size:16px;-webkit-font-smoothing:antialiased}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:28px 24px;max-width:440px;margin:0 auto;min-height:100vh}
+  /* Progress bar */
+  .progress-wrap{display:flex;align-items:center;gap:4px;margin-bottom:28px}
+  .progress-step{flex:1;height:4px;background:var(--border);border-radius:2px;transition:background .25s}
+  .progress-step.done{background:var(--success)}
+  .progress-step.active{background:var(--primary)}
+  .progress-label{text-align:center;font-size:.6875rem;color:var(--text-muted);margin-top:6px}
+  /* Step */
+  .step{display:none;animation:fadeIn .25s ease}
+  .step.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .step h2{font-size:1.2rem;font-weight:600;margin-bottom:4px}
+  .step .desc{color:var(--text-muted);font-size:.875rem;margin-bottom:22px}
+  /* Fields */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:.8125rem;font-weight:500;margin-bottom:5px}
+  .field input,.field select{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:.9375rem;font-family:inherit;color:var(--text);background:var(--bg);transition:border-color .15s,box-shadow .15s;appearance:none;-webkit-appearance:none}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .field .input-icon{position:relative}
+  .field .input-icon span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.9375rem;pointer-events:none}
+  .field .input-icon input{padding-left:28px}
+  .field-error{color:var(--danger);font-size:.75rem;margin-top:3px;display:none}
+  .field.has-error input,.field.has-error select{border-color:var(--danger)}
+  .field.has-error .field-error{display:block}
+  /* Buttons */
+  .actions{display:flex;gap:12px;margin-top:28px}
+  .btn{border:none;border-radius:var(--radius);font-size:.9375rem;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s,opacity .15s;padding:11px 22px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--primary);color:#fff;flex:1}
+  .btn-primary:hover:not(:disabled){background:var(--primary-dark)}
+  .btn-secondary{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+  .btn-secondary:hover:not(:disabled){background:var(--bg-subtle)}
+  .btn-full{width:100%}
+  /* Result */
+  .result-wrap{text-align:center;padding:16px 0}
+  .tier-badge{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;font-size:2rem;font-weight:700;margin-bottom:16px;color:#fff}
+  .tier-badge.tier-A{background:#16a34a}
+  .tier-badge.tier-B{background:#2563eb}
+  .tier-badge.tier-C{background:#d97706}
+  .tier-badge.tier-Decline{background:#dc2626}
+  .rate-text{font-size:1.625rem;font-weight:600;margin-bottom:14px}
+  .score-bar-wrap{background:var(--border);border-radius:6px;height:10px;overflow:hidden;margin-bottom:6px}
+  .score-bar-fill{border-radius:6px;height:100%;transition:width .5s ease}
+  .score-label{font-size:.8125rem;color:var(--text-muted);margin-bottom:20px}
+  .disclaimer{font-size:.75rem;color:var(--text-muted);line-height:1.5;margin-top:16px;padding:12px;background:var(--bg-subtle);border-radius:var(--radius);border:1px solid var(--border)}
+  /* Spinner */
+  .spinner{display:inline-block;width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite;margin-bottom:12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-msg{color:var(--text-muted);font-size:.9375rem}
+  /* Powered by */
+  .powered{text-align:center;margin-top:28px;padding-top:14px;border-top:1px solid var(--border);font-size:.75rem;color:var(--text-muted)}
+  .powered a{color:var(--primary);text-decoration:none}
+  /* Step contact note */
+  .contact-note{font-size:.8125rem;color:var(--amber);background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);padding:10px 14px;margin-bottom:18px}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div class="progress-wrap" id="progressBar">
+  <div class="progress-step active" data-pstep="0"></div>
+  <div class="progress-step" data-pstep="1"></div>
+  <div class="progress-step" data-pstep="2"></div>
+  <div class="progress-step" data-pstep="3"></div>
+</div>
+
+<!-- Step 1 — Business Info -->
+<div class="step active" id="step0">
+  <h2>Tell us about your business</h2>
+  <p class="desc">This helps us match you with the right financing options.</p>
+  <div class="field" id="field-businessName">
+    <label for="businessName">Business Name</label>
+    <input type="text" id="businessName" placeholder="Acme Construction LLC" maxlength="200" autocomplete="organization">
+    <div class="field-error">Please enter your business name</div>
+  </div>
+  <div class="field" id="field-timeInBusiness">
+    <label for="timeInBusiness">Time in Business</label>
+    <select id="timeInBusiness">
+      <option value="">Select…</option>
+      <option value="5+ years">5+ years</option>
+      <option value="3-5 years">3–5 years</option>
+      <option value="1-3 years">1–3 years</option>
+      <option value="<1 year">Less than 1 year</option>
+    </select>
+    <div class="field-error">Please select your time in business</div>
+  </div>
+  <div class="field" id="field-monthlyRevenue">
+    <label for="monthlyRevenue">Monthly Revenue</label>
+    <select id="monthlyRevenue">
+      <option value="">Select…</option>
+      <option value="over500k">Over $500K</option>
+      <option value="250k-500k">$250K – $500K</option>
+      <option value="100k-250k">$100K – $250K</option>
+      <option value="50k-100k">$50K – $100K</option>
+      <option value="under50k">Under $50K</option>
+    </select>
+    <div class="field-error">Please select your monthly revenue range</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="goNext()">Continue</button>
+  </div>
+</div>
+
+<!-- Step 2 — Credit Profile -->
+<div class="step" id="step1">
+  <h2>Credit &amp; equipment</h2>
+  <p class="desc">This helps determine your rate estimate.</p>
+  <div class="field" id="field-creditRange">
+    <label for="creditRange">Credit Score Range</label>
+    <select id="creditRange">
+      <option value="">Select…</option>
+      <option value="excellent">Excellent (720+)</option>
+      <option value="good">Good (680–719)</option>
+      <option value="fair">Fair (620–679)</option>
+      <option value="poor">Poor (below 620)</option>
+    </select>
+    <div class="field-error">Please select your credit range</div>
+  </div>
+  <div class="field" id="field-equipmentType">
+    <label for="equipmentType">Equipment Type</label>
+    <input type="text" id="equipmentType" placeholder="Excavator, tractor, CNC machine…" maxlength="100">
+    <div class="field-error">Please enter the equipment type</div>
+  </div>
+  <div class="field" id="field-equipmentCost">
+    <label for="equipmentCost">Estimated Equipment Cost</label>
+    <div class="input-icon">
+      <span>$</span>
+      <input type="number" id="equipmentCost" placeholder="50000" min="1" step="any">
+    </div>
+    <div class="field-error">Please enter a valid equipment cost</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="goPrev()">Back</button>
+    <button class="btn btn-primary" onclick="goNext()">Continue</button>
+  </div>
+</div>
+
+<!-- Step 3 — Contact (optional) -->
+<div class="step" id="step2">
+  <h2>Almost done</h2>
+  <p class="desc">Where should the dealer send your results?</p>
+  <div class="contact-note">
+    💡 This helps the dealer follow up with better terms.
+  </div>
+  <div class="field" id="field-contactEmail">
+    <label for="contactEmail">Email</label>
+    <input type="email" id="contactEmail" placeholder="you@example.com" autocomplete="email">
+    <div class="field-error">Please enter a valid email address</div>
+  </div>
+  <div class="field" id="field-contactPhone">
+    <label for="contactPhone">Phone (optional)</label>
+    <input type="tel" id="contactPhone" placeholder="(555) 123-4567" autocomplete="tel">
+  </div>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="goPrev()">Back</button>
+    <button class="btn btn-primary" onclick="submitForm()">Get My Rate</button>
+  </div>
+</div>
+
+<!-- Step 4 — Results -->
+<div class="step" id="step3">
+  <div class="result-wrap" id="loadingState">
+    <div class="spinner"></div>
+    <p class="loading-msg">Analyzing your profile…</p>
+  </div>
+  <div class="result-wrap" id="normalResult" style="display:none">
+    <div class="tier-badge" id="tierBadge">—</div>
+    <div class="rate-text" id="rateText">—</div>
+    <div class="score-bar-wrap"><div class="score-bar-fill" id="scoreFill" style="width:0%"></div></div>
+    <div class="score-label" id="scoreLabel">Score: —</div>
+    <div class="disclaimer">
+      ⚠️ This is an estimate, not a commitment to lend. A dealer representative will contact you with a formal offer.
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary btn-full" onclick="contactDealer()">Contact Dealer</button>
+      <button class="btn btn-secondary btn-full" onclick="closeWidget()" style="margin-top:0">Close</button>
+    </div>
+  </div>
+  <div class="result-wrap" id="errorState" style="display:none">
+    <div style="font-size:2.5rem;margin-bottom:12px">⚠️</div>
+    <p id="errorMsg" style="color:var(--danger);font-size:.9375rem;margin-bottom:16px"></p>
+    <div class="actions">
+      <button class="btn btn-secondary btn-full" onclick="closeWidget()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="powered">Powered by <a href="#" target="_blank">PreQual</a></div>
+
+<script>
+  // ---- Config from parent ----
+  var params = new URLSearchParams(window.location.search);
+  var tenantSlug = params.get('tenantSlug') || '';
+  var primaryColor = params.get('primaryColor') || '#2563eb';
+  var tenantName = params.get('tenantName') || '';
+  var apiBase = window.location.origin;
+
+  // Apply brand color
+  document.documentElement.style.setProperty('--primary', primaryColor);
+  // Darken for hover
+  document.documentElement.style.setProperty('--primary-dark', adjustColor(primaryColor, -15));
+
+  function adjustColor(hex, amount) {
+    var num = parseInt(hex.replace('#',''), 16);
+    var r = Math.min(255, Math.max(0, ((num >> 16) & 0xFF) + amount));
+    var g = Math.min(255, Math.max(0, ((num >> 8) & 0xFF) + amount));
+    var b = Math.min(255, Math.max(0, (num & 0xFF) + amount));
+    return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  // ---- State ----
+  var currentStep = 0;
+  var totalSteps = 4;
+  var formData = {};
+  var resultData = null;
+
+  // ---- Navigation ----
+  function showStep(idx) {
+    for (var i = 0; i < totalSteps; i++) {
+      var s = document.getElementById('step' + i);
+      if (s) s.classList.toggle('active', i === idx);
+    }
+    var dots = document.querySelectorAll('.progress-step');
+    for (var j = 0; j < dots.length; j++) {
+      dots[j].classList.remove('done','active');
+      if (j < idx) dots[j].classList.add('done');
+      if (j === idx) dots[j].classList.add('active');
+    }
+    currentStep = idx;
+    // Resize iframe
+    postMsg('prequal:resize', { height: document.body.scrollHeight + 20 });
+  }
+
+  function clearFieldError(id) {
+    var f = document.getElementById('field-' + id);
+    if (f) f.classList.remove('has-error');
+  }
+
+  function showFieldError(id) {
+    var f = document.getElementById('field-' + id);
+    if (f) f.classList.add('has-error');
+  }
+
+  function getVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function goNext() {
+    // Validate current step
+    if (currentStep === 0) {
+      if (!getVal('businessName')) { showFieldError('businessName'); return; }
+      clearFieldError('businessName');
+      if (!getVal('timeInBusiness')) { showFieldError('timeInBusiness'); return; }
+      clearFieldError('timeInBusiness');
+      if (!getVal('monthlyRevenue')) { showFieldError('monthlyRevenue'); return; }
+      clearFieldError('monthlyRevenue');
+    }
+    if (currentStep === 1) {
+      if (!getVal('creditRange')) { showFieldError('creditRange'); return; }
+      clearFieldError('creditRange');
+      if (!getVal('equipmentType')) { showFieldError('equipmentType'); return; }
+      clearFieldError('equipmentType');
+      var cost = parseFloat(getVal('equipmentCost'));
+      if (isNaN(cost) || cost <= 0) { showFieldError('equipmentCost'); return; }
+      clearFieldError('equipmentCost');
+    }
+    showStep(currentStep + 1);
+  }
+
+  function goPrev() {
+    if (currentStep > 0) showStep(currentStep - 1);
+  }
+
+  // ---- Submit ----
+  function submitForm() {
+    formData = {
+      tenantSlug: tenantSlug,
+      businessName: getVal('businessName'),
+      timeInBusiness: getVal('timeInBusiness'),
+      monthlyRevenue: getVal('monthlyRevenue'),
+      creditRange: getVal('creditRange'),
+      equipmentType: getVal('equipmentType'),
+      equipmentCost: parseFloat(getVal('equipmentCost')),
+    };
+
+    var email = getVal('contactEmail');
+    if (email) formData.contactEmail = email;
+
+    var phone = getVal('contactPhone');
+    if (phone) formData.contactPhone = phone;
+
+    showStep(3);
+
+    // Show loading
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('resultState').style.display = 'none';
+
+    // Call API
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', apiBase + '/api/widget/submit');
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 10000;
+    xhr.onload = function () {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('normalResult').style.display = 'block';
+
+      if (xhr.status === 200 || xhr.status === 201) {
+          try {
+            var r = JSON.parse(xhr.responseText);
+            if (r.success && r.data) {
+              resultData = r.data;
+              showResult(resultData);
+              return;
+            }
+          } catch (_) {}
+        }
+        // API returned an unexpected response
+        showError('Unable to process your application. Please try again or contact the dealer directly.');
+    };
+    xhr.onerror = function () {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('normalResult').style.display = 'block';
+      showError('Unable to reach our servers. Please try again or contact the dealer directly.');
+    };
+    xhr.ontimeout = function () {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('normalResult').style.display = 'block';
+      showError('The request timed out. Please check your connection and try again.');
+    };
+    xhr.send(JSON.stringify(formData));
+
+    postMsg('prequal:resize', { height: document.body.scrollHeight + 20 });
+  }
+
+  function showResult(data) {
+    var tier = data.approvalTier || 'Decline';
+    var badge = document.getElementById('tierBadge');
+    badge.textContent = tier;
+    badge.className = 'tier-badge tier-' + tier;
+
+    var rateText = document.getElementById('rateText');
+    if (data.rateRangeLow > 0 && data.rateRangeHigh > 0) {
+      rateText.textContent = data.rateRangeLow + '% – ' + data.rateRangeHigh + '%';
+    } else {
+      rateText.textContent = 'Not available';
+    }
+
+    var score = data.score || 0;
+    var fill = document.getElementById('scoreFill');
+    fill.style.width = score + '%';
+    fill.style.background = score >= 75 ? '#16a34a' : score >= 55 ? '#2563eb' : score >= 35 ? '#d97706' : '#dc2626';
+
+    document.getElementById('scoreLabel').textContent = 'Score: ' + score + '/100';
+
+    // Hide error state, show normal result
+    document.getElementById('errorState').style.display = 'none';
+    document.getElementById('normalResult').style.display = 'block';
+
+    postMsg('prequal:resize', { height: document.body.scrollHeight + 20 });
+
+    // Fire complete event to parent
+    postMsg('prequal:complete', { result: data });
+  }
+
+  function showError(message) {
+    document.getElementById('errorMsg').textContent = message || 'Something went wrong. Please try again.';
+    document.getElementById('errorState').style.display = 'block';
+    document.getElementById('normalResult').style.display = 'none';
+
+    postMsg('prequal:resize', { height: document.body.scrollHeight + 20 });
+  }
+
+  // ---- Actions ----
+  function closeWidget() {
+    postMsg('prequal:close', {});
+  }
+
+  function contactDealer() {
+    // Send complete + close
+    if (resultData) {
+      postMsg('prequal:complete', { result: resultData });
+    }
+    postMsg('prequal:close', {});
+  }
+
+  function postMsg(type, payload) {
+    window.parent.postMessage({ type: type, height: payload && payload.height, result: payload && payload.result }, '*');
+  }
+
+  // ---- Init ----
+  document.addEventListener('DOMContentLoaded', function () {
+    postMsg('prequal:resize', { height: document.body.scrollHeight + 20 });
+  });
+
+  // Re-post size after any step change (handled in showStep)
+</script>
+</body>
+</html>
